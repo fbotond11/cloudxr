@@ -282,6 +282,7 @@ end
 local function printUsage()
     print("Usage: lovr plugins/nvidia/examples/cloudxr [options]")
     print("  --device-profile=<profile>  CloudXR device profile (default: apple-vision-pro)")
+    print("  --model=<filename>           GLB or OBJ from the models directory (default: concrete_cat_statue.glb)")
     print("  --use_system_runtime        Do not start the bundled CloudXR runtime")
     print("  --mic-demo                  Show upstream microphone meter (Windows virtual audio driver required)")
 end
@@ -391,6 +392,14 @@ function lovr.load(args)
         return
     end
     HapticsHarness.demoEnabled = parsedArgs.haptics_demo == true
+
+    local modelPrepared, modelError = Renderer.prepareModel(parsedArgs.model)
+    if not modelPrepared then
+        print(modelError)
+        AppState.state = STATE.FAILED
+        lovr.event.quit(1)
+        return
+    end
     
     -- Initialize the CloudXR plugin (loads the nvidia.dll/nvidia.so library)
     if not CloudXRManager.init(parsedArgs) then

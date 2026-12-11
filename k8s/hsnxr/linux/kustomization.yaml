@@ -1,0 +1,14 @@
+# Linux CloudXR + LÖVR + mérőgyűjtő a "cxr-linux" minikube-profilban (hsnxr).
+# Ugyanaz az image, mint a Docker-változatban: cloudxr-lovr-hsnxr:6.2.3.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: cloudxr
+resources:
+  - namespace.yaml
+  - vulkan-icd.yaml
+  - deployment.yaml
+  - service.yaml
+configMapGenerator:
+  - name: cloudxr-server-profile
+    files:
+      - server-minikube.json

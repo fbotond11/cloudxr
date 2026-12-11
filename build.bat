@@ -35,7 +35,7 @@ REM build\cloudxr\ whose filename matches these versions, falls back to any
 REM matching archive, and finally downloads this version if none is present.
 REM Override by setting CLOUDXR_RUNTIME_VERSION / CLOUDXR_JS_VERSION in the
 REM environment, or edit the defaults below.
-if not defined CLOUDXR_RUNTIME_VERSION set "CLOUDXR_RUNTIME_VERSION=6.2.0"
+if not defined CLOUDXR_RUNTIME_VERSION set "CLOUDXR_RUNTIME_VERSION=6.2.3"
 if not defined CLOUDXR_JS_VERSION set "CLOUDXR_JS_VERSION=6.2.0"
 
 set "DEFAULT_CLOUDXR_RUNTIME_ARCHIVE=CloudXR-%CLOUDXR_RUNTIME_VERSION%-Win64-sdk.zip"

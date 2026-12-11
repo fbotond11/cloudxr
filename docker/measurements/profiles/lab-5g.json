@@ -1,0 +1,9 @@
+{
+  "label": "Labor – privát 5G",
+  "access": "private-5g",
+  "vpn": "none",
+  "serverLocation": "local-lab",
+  "clientLabel": "",
+  "notes": "Rögzítsd a modem/CPE típusát, a kliens–modem kapcsolatot, a pozíciót és az elérhető rádiós adatokat.",
+  "radio": {}
+}

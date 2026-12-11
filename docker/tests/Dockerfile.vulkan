@@ -1,0 +1,9 @@
+# Test the same NVIDIA Vulkan ICD and driver injection as the CloudXR runtime.
+FROM cloudxr-lovr:linux
+USER root
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends vulkan-tools \
+    && rm -rf /var/lib/apt/lists/*
+USER cloudxr
+ENTRYPOINT ["vulkaninfo"]
+CMD ["--summary"]

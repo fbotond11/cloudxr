@@ -1,0 +1,7 @@
+{
+  "id": "windows-native",
+  "label": "Windows natív CloudXR + LÖVR",
+  "backend": "native-windows",
+  "platform": "Windows",
+  "notes": "A runtime natív Windows-folyamat. CPU: 100% = egy mag; RAM: folyamat working set és private commit; GPU/NVENC/VRAM: teljes GPU."
+}

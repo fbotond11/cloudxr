@@ -1,0 +1,10 @@
+{
+  "label": "Windows natív CloudXR – helyi próba",
+  "access": "unknown",
+  "vpn": "none",
+  "serverLocation": "local-lab",
+  "clientLabel": "Windows Chrome + IWER",
+  "pathDescription": "Helyi kliens esetén loopback; külső kliensnél a tényleges adatút kitöltendő.",
+  "notes": "A kliens hozzáférési hálózatát, a jelenetet és a mozgássorozatot mérés előtt rögzíteni kell. Az ugyanazon a gépen futó böngésző GPU-terhelése is benne van a globális GPU-adatban.",
+  "radio": {}
+}

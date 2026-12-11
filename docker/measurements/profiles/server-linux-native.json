@@ -1,0 +1,8 @@
+{
+  "id": "linux-native",
+  "label": "Linux natív CloudXR + LÖVR",
+  "backend": "native-linux",
+  "deployment": "native",
+  "platform": "Linux",
+  "notes": "A CPU-idő és az RSS a natív LÖVR-folyamatból származik. A GPU-, NVENC- és VRAM-számlálók a teljes GPU-ra vonatkoznak."
+}

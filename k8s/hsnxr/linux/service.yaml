@@ -1,0 +1,21 @@
+# minikube publishes the node ports on hsnxr: 28082/tcp -> 30082, 48998/udp -> 30998.
+apiVersion: v1
+kind: Service
+metadata:
+  name: cloudxr
+spec:
+  type: NodePort
+  externalTrafficPolicy: Local
+  selector:
+    app: cloudxr
+  ports:
+    - name: https-wss
+      protocol: TCP
+      port: 18082
+      targetPort: 18082
+      nodePort: 30082
+    - name: webrtc
+      protocol: UDP
+      port: 47998
+      targetPort: 47998
+      nodePort: 30998

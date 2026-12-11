@@ -1,0 +1,9 @@
+{
+  "label": "Távoli magnum2 – fejlesztési próba",
+  "access": "unknown",
+  "vpn": "tailscale",
+  "serverLocation": "remote",
+  "clientLabel": "Windows Chrome + IWER",
+  "notes": "A hozzáférési hálózatot futás előtt ki kell választani. Ez nem helyi 5G/Wi-Fi összehasonlító mérés.",
+  "radio": {}
+}

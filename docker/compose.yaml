@@ -1,0 +1,48 @@
+name: cloudxr-lovr
+
+# Native Linux GPU host. Run from the repository root with:
+# docker compose -f docker/compose.yaml up --build
+services:
+  cloudxr:
+    image: cloudxr-lovr:linux
+    platform: linux/amd64
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: runtime
+      args:
+        CXR_SDK_VERSION: ${CXR_SDK_VERSION:-6.2.0}
+        CXR_SDK_SHA256: ${CXR_SDK_SHA256:-}
+        BUILD_JOBS: ${BUILD_JOBS:-4}
+    gpus: all
+    network_mode: host
+    environment:
+      ACCEPT_EULA: ${ACCEPT_EULA:-}
+      NV_DEVICE_PROFILE: ${NV_DEVICE_PROFILE:-auto-webrtc}
+      NV_CXR_FILE_LOGGING: "false"
+    tmpfs:
+      - /run/cloudxr:uid=10001,gid=10001,mode=0700
+    shm_size: 1gb
+    stop_grace_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: 20m
+        max-file: "3"
+
+  web:
+    image: cloudxr-web:linux
+    platform: linux/amd64
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: web
+      args:
+        CXR_JS_VERSION: ${CXR_JS_VERSION:-6.2.0}
+        CXR_JS_SOURCE: ${CXR_JS_SOURCE:-auto}
+    network_mode: host
+    logging:
+      driver: json-file
+      options:
+        max-size: 20m
+        max-file: "3"

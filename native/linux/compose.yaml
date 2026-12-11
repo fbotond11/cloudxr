@@ -1,0 +1,37 @@
+name: cloudxr-hsnxr
+
+services:
+  cloudxr:
+    image: cloudxr-lovr-hsnxr:6.2.3
+    build:
+      context: ../..
+      dockerfile: native/linux/Dockerfile
+    container_name: cloudxr-hsnxr
+    hostname: hsnxr
+    gpus: all
+    network_mode: host
+    environment:
+      VK_ICD_FILENAMES: /etc/vulkan/icd.d/nvidia_icd.json
+    init: true
+    shm_size: 1gb
+    stop_grace_period: 40s
+    restart: unless-stopped
+    command:
+      - --bind
+      - ${CLOUDXR_BIND:-0.0.0.0}
+      - --model
+      - ${CLOUDXR_MODEL:-concrete_cat_statue.glb}
+      - --cert
+      - /etc/cloudxr/server.pem
+      - --key
+      - /etc/cloudxr/server-key.pem
+    volumes:
+      - type: bind
+        source: ${CLOUDXR_MEASUREMENTS_DIR:-../../measurements/linux-docker}
+        target: /app/measurements/linux-docker
+        bind:
+          create_host_path: false
+      - ../../build/measurements-linux:/app/build/measurements-linux
+      - /home/robot/.config/cloudxr-lovr-sample/tls/server.pem:/etc/cloudxr/server.pem:ro
+      - /home/robot/.config/cloudxr-lovr-sample/tls/server-key.pem:/etc/cloudxr/server-key.pem:ro
+      - ./nvidia-headless-icd.json:/etc/vulkan/icd.d/nvidia_icd.json:ro

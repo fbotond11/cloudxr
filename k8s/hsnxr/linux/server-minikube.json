@@ -1,0 +1,9 @@
+{
+  "id": "linux-minikube",
+  "label": "Linux minikube CloudXR + LÖVR (hsnxr)",
+  "deployment": "kubernetes",
+  "cluster": "minikube profil cxr-linux, docker driver, belső Docker runtime, nvidia-device-plugin",
+  "clientPorts": {"wss": 28082, "media": 48998},
+  "networkPath": "kliens -> hsnxr (bármely címe) -> Docker port-publikálás (DNAT) -> minikube node -> kube-proxy NodePort -> pod",
+  "notes": "Ugyanaz az image és indító, mint a linux-docker profilnál. A CPU-idő és az RSS a podban futó LÖVR-folyamathoz tartozik. A GPU-, NVENC- és VRAM-számlálók a teljes GPU-ra vonatkoznak. CPU- és memórialimit nincs, a Docker-változattal azonos módon."
+}

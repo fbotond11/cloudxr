@@ -12,10 +12,16 @@
 #                                           server (use your own server)
 #   ./run.sh --cert <pem> --key <pem>       Enable native TLS (wss://)
 #   ./run.sh --mic-demo                       Optional upstream microphone meter (Windows)
+#   ./run.sh --measurements                  Native Linux measurement client and collector
 # These flags are consumed here; anything else is forwarded to LÖVR unchanged.
 # =============================================================================
 
 set -e
+
+if [ "${1-}" = "--measurements" ]; then
+    shift
+    exec sh "$(dirname "$0")/measure.sh" "$@"
+fi
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'

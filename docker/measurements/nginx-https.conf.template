@@ -1,0 +1,24 @@
+server {
+    listen 127.0.0.1:18082;
+    server_name _;
+    root /usr/share/nginx/html;
+    location = /healthz { default_type text/plain; return 200 "ok\n"; }
+    location / { return 308 https://$host:8444$request_uri; }
+}
+
+server {
+    listen 8444 ssl;
+    server_name _;
+    root /usr/share/nginx/html;
+    index index.html;
+    ssl_certificate /run/certs/cert.pem;
+    ssl_certificate_key /run/certs/key.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    include /etc/nginx/conf.d/measurement-api.inc;
+
+    location / {
+        add_header Cache-Control "no-store" always;
+        try_files $uri $uri/ /index.html;
+    }
+}

@@ -1,0 +1,17 @@
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+RUN groupadd --gid 10001 collector \
+    && useradd --uid 10001 --gid collector --no-create-home collector \
+    && install -d -o collector -g collector /data
+
+WORKDIR /app
+COPY docker/measurements/collector.py docker/measurements/analysis.py docker/measurements/host_probe.py docker/measurements/kubernetes_probe.py docker/measurements/windows_probe.py docker/measurements/signaling_proxy.py ./
+COPY docker/measurements/profiles/ ./profiles/
+
+USER 10001:10001
+EXPOSE 18081
+ENTRYPOINT ["python", "-B", "/app/collector.py"]
+CMD ["--bind", "0.0.0.0", "--output", "/data"]

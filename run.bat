@@ -12,8 +12,11 @@ REM   run.bat --without-cloudxrjs            Skip the local CloudXR.js dev
 REM                                          server (use your own server)
 REM   run.bat --cert <pem> --key <pem>       Enable native TLS (wss://)
 REM   run.bat --mic-demo                       Optional upstream microphone meter (Windows)
+REM   run.bat --measurements                   Native Windows measurement client + collector
 REM These flags are consumed here; anything else is forwarded to LOVR unchanged.
 REM =============================================================================
+
+if /i "%~1"=="--measurements" goto :run_measurements
 
 setlocal enabledelayedexpansion
 
@@ -211,3 +214,7 @@ echo NOTE: this window will stay open after run.bat exits. Close it manually
 echo       when you're done, or port 8080 will remain in use on the next run.
 start "CloudXR.js dev server" /D "%CLOUDXR_JS_SAMPLE_DIR%" cmd /k npm run dev-server
 exit /b 0
+
+:run_measurements
+call "%~dp0measure.bat" %*
+exit /b %ERRORLEVEL%

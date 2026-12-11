@@ -1,0 +1,5 @@
+# Linux container scripts must use LF on Windows checkouts too.
+*.sh text eol=lf
+docker/Dockerfile text eol=lf
+docker/*.yaml text eol=lf
+docker/data/*.conf text eol=lf

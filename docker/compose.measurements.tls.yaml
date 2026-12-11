@@ -1,0 +1,15 @@
+services:
+  measurement-web:
+    volumes:
+      - type: bind
+        source: ${CLOUDXR_TLS_DIR:?Set CLOUDXR_TLS_DIR to the trusted certificate directory}
+        target: /run/certs
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./measurements/nginx-https.conf.template
+        target: /etc/nginx/templates/default.conf.template
+        read_only: true
+        bind:
+          create_host_path: false

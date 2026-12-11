@@ -37,9 +37,43 @@ local function drawAxisValues(pass, device, axis, mat, offset, label)
 end
 
 function Renderer.drawOpaqueData(pass, lastReceivedData)
-    -- Display the received opaque data as text in 3D space
-    local displayText = lastReceivedData or "no data"
-    pass:text('Received: ' .. displayText, 0, 1.7, -3, .5)
+    local displayText = tostring(lastReceivedData or "no data")
+    local cubeCount = 100
+
+    local r, g, b = 0.6, 0.6, 0.6
+
+    if displayText:match('"action"%s*:%s*"action_1"') then
+        r, g, b = 0.1, 0.8, 0.2
+    elseif displayText:match('"action"%s*:%s*"action_2"') then
+        r, g, b = 0.1, 0.3, 1.0
+    end
+
+    pass:setColor(1, 1, 1, 1)
+    pass:text("Received: " .. displayText, 0, 1.7, -3, 0.5)
+
+    -- Keep the grid approximately the same physical size.
+    local columns = math.ceil(math.sqrt(cubeCount))
+    local spacing = 1.4 / columns
+    local cubeSize = spacing * 0.65
+
+    pass:setColor(r, g, b, 1)
+
+    for i = 0, cubeCount - 1 do
+        local column = i % columns
+        local row = math.floor(i / columns)
+
+        local x = -2.4 + (column + 0.5) * spacing
+        local y = 0.85 + (row + 0.5) * spacing
+
+        pass:box(
+            x, y, -3,
+            cubeSize, cubeSize, cubeSize,
+            0.6, 0, 1, 0
+        )
+    end
+
+    pass:setColor(1, 1, 1, 1)
+    pass:text("Cubes: " .. cubeCount, -1.7, 2.5, -3, 0.12)
 end
 
 function Renderer.drawHandJoints(pass, lastReceivedData)
@@ -150,6 +184,15 @@ function Renderer.drawHapticsStatus(pass, lastEvent, demoEnabled)
 
     pass:setColor(1, 1, 0.8, 1)
     pass:text(table.concat(statusLines, "\n"), -0.8, 1.45, -1.8, 0.22)
+end
+
+local ModelScene = require("model_scene")
+Renderer.prepareModel = ModelScene.prepare
+Renderer.drawOpaqueData = ModelScene.draw
+
+if not ModelScene.showTrackingDebug then
+    Renderer.drawHandJoints = function() end
+    Renderer.drawControllers = function() end
 end
 
 return Renderer

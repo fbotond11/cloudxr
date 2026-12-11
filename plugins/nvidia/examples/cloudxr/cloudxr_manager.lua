@@ -111,6 +111,18 @@ function CloudXRManager.initRuntime(args)
         return false
     end
 
+    -- Explicit WebRTC media endpoints need a fixed UDP port with ICE disabled.
+    if args and args["direct-media"] then
+        if deviceProfile ~= "auto-webrtc"
+            or not nv_cxr.setRuntimeBooleanProperty("enable-ice", false)
+            or not nv_cxr.setRuntimeInt64Property("media-port", 47998) then
+            print("Failed to configure direct WebRTC media on UDP 47998")
+            nv_cxr.destroyRuntime()
+            return false
+        end
+        print("CloudXR direct WebRTC media: UDP 47998, ICE disabled")
+    end
+
     -- Enable audio streaming to the headset
     if not nv_cxr.setRuntimeBooleanProperty("audio-streaming", true) then
         print("Failed to set enable_audio property")
@@ -141,6 +153,7 @@ function CloudXRManager.initRuntime(args)
 
     -- Native TLS: when both env vars are set, the runtime terminates wss://
     -- itself (no separate proxy). Property values are PEM file contents.
+    -- An explicitly requested TLS setup must succeed before starting the service.
     local cert_path = os.getenv("CLOUDXR_CERT_PATH")
     local key_path = os.getenv("CLOUDXR_KEY_PATH")
     if cert_path and key_path then
@@ -164,15 +177,21 @@ function CloudXRManager.initRuntime(args)
             if ok_cert and ok_key then
                 print("CloudXR native TLS enabled (cert: " .. cert_path .. ")")
             else
-                print("TLS not enabled: failed to set " ..
+                print("Error: CloudXR TLS configuration failed to set " ..
                       (not ok_cert and "certificate-pem" or "key-pem") .. " property")
+                nv_cxr.destroyRuntime()
+                return false
             end
         else
-            print("TLS not enabled: could not read " ..
+            print("Error: CloudXR TLS configuration could not read " ..
                   (not cert_pem and "certificate" or "key") .. " PEM file")
+            nv_cxr.destroyRuntime()
+            return false
         end
     elseif cert_path or key_path then
-        print("Warning: CLOUDXR_CERT_PATH and CLOUDXR_KEY_PATH must both be set; TLS not enabled")
+        print("Error: CLOUDXR_CERT_PATH and CLOUDXR_KEY_PATH must both be set for CloudXR TLS")
+        nv_cxr.destroyRuntime()
+        return false
     end
 
     -- Start the CloudXR service - this begins the streaming process

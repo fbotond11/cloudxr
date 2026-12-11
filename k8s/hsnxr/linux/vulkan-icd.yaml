@@ -1,0 +1,14 @@
+# Same headless NVIDIA Vulkan ICD as native/linux/nvidia-headless-icd.json (EGL, no X11).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nvidia-headless-icd
+data:
+  nvidia_icd.json: |
+    {
+      "file_format_version": "1.0.1",
+      "ICD": {
+        "library_path": "libEGL_nvidia.so.0",
+        "api_version": "1.4.329"
+      }
+    }

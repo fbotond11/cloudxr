@@ -43,7 +43,7 @@ CLOUDXR_DIR="build/cloudxr"
 # matching archive, and finally downloads this version if none is present.
 # Override by exporting CLOUDXR_RUNTIME_VERSION / CLOUDXR_JS_VERSION before
 # running this script, or edit the defaults below.
-CLOUDXR_RUNTIME_VERSION="${CLOUDXR_RUNTIME_VERSION:-6.2.0}"
+CLOUDXR_RUNTIME_VERSION="${CLOUDXR_RUNTIME_VERSION:-6.2.3}"
 CLOUDXR_JS_VERSION="${CLOUDXR_JS_VERSION:-6.2.0}"
 
 DEFAULT_CLOUDXR_RUNTIME_ARCHIVE="CloudXR-${CLOUDXR_RUNTIME_VERSION}-Linux-sdk.tar.gz"

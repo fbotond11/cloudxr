@@ -1,0 +1,22 @@
+[Unit]
+Description=Native CloudXR LÖVR and measurement collector on hsnxr
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=robot
+WorkingDirectory=/home/robot/cloudxr-lovr-sample
+Environment=CLOUDXR_BIND=0.0.0.0
+Environment=CLOUDXR_MODEL=concrete_cat_statue.glb
+EnvironmentFile=-/home/robot/.config/cloudxr-lovr-sample/measurement.env
+ExecStart=/bin/sh /home/robot/cloudxr-lovr-sample/measure.sh --bind ${CLOUDXR_BIND} --model ${CLOUDXR_MODEL} --cert /home/robot/.config/cloudxr-lovr-sample/tls/server.pem --key /home/robot/.config/cloudxr-lovr-sample/tls/server-key.pem
+Restart=on-failure
+RestartSec=3
+KillMode=mixed
+TimeoutStopSec=40
+UMask=0027
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

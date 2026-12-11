@@ -1,0 +1,6 @@
+{
+  "id": "linux-docker",
+  "label": "Linux Docker CloudXR + LÖVR",
+  "deployment": "docker",
+  "notes": "A CPU-idő és az RSS a konténerben futó LÖVR-folyamathoz tartozik. A GPU-, NVENC- és VRAM-számlálók a teljes GPU-ra vonatkoznak."
+}

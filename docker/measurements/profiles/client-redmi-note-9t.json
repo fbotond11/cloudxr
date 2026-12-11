@@ -1,0 +1,8 @@
+{
+  "kind": "phone",
+  "manufacturer": "Xiaomi",
+  "model": "Redmi Note 9T",
+  "osVersion": "Android 10",
+  "browserLabel": "Chrome",
+  "notes": "Telefon böngészőből, immersive-vr módban. 2048x1792/szem felbontást nem tud dekódolni; az összevethető telefonos futásokhoz 1024x1024/szem kell. Kézben tartva a mozgás futásonként eltér, állványon (statikus) ismételhetőbb."
+}

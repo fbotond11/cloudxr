@@ -1,0 +1,9 @@
+{
+  "label": "Labor – Wi-Fi",
+  "access": "wifi",
+  "vpn": "none",
+  "serverLocation": "local-lab",
+  "clientLabel": "",
+  "notes": "Futás előtt ellenőrizd a média tényleges útvonalát és rögzítsd az AP, sáv, csatorna, csatornaszélesség, pozíció adatait.",
+  "radio": {}
+}

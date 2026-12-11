@@ -1,0 +1,9 @@
+{
+  "label": "Labor – vezetékes viszonyítási alap",
+  "access": "ethernet",
+  "vpn": "none",
+  "serverLocation": "local-lab",
+  "clientLabel": "",
+  "notes": "A többi futással azonos kliens, szerver, jelenet és streamingbeállítások.",
+  "radio": {}
+}

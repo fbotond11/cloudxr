@@ -1,0 +1,25 @@
+name: cloudxr-measurements
+
+# Additional browser client only: it connects to the already-running runtime.
+# The Python collector runs as the ordinary host user; no Docker socket is mounted.
+services:
+  measurement-web:
+    image: cloudxr-web:measured
+    platform: linux/amd64
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: web-measured
+      args:
+        CXR_JS_VERSION: ${CXR_JS_VERSION:-6.2.0}
+        CXR_JS_SOURCE: ${CXR_MEASUREMENT_JS_SOURCE:-upstream}
+        CXR_MEASUREMENTS: "1"
+    network_mode: host
+    environment:
+      MEASUREMENTS_LISTEN: ${MEASUREMENTS_LISTEN:-127.0.0.1:18082}
+      MEASUREMENTS_COLLECTOR: 127.0.0.1:18081
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "2"

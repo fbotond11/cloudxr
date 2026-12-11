@@ -1,0 +1,139 @@
+# Windows 11 IoT Enterprise LTSC 2024 (evaluation) VM - minikube "kubevirt" profil, hsnxr gép
+# KubeVirt v1.10.0, CDI v1.66.1
+# Telepítési fázis: a két ISO-t a CDI a host Python HTTP-szerveréről húzza le (192.168.49.1:8099).
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: winvm
+---
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: win11
+  namespace: winvm
+spec:
+  runStrategy: Always
+  dataVolumeTemplates:
+    # Üres rendszerlemez (C:)
+    - metadata:
+        name: win11-rootdisk
+      spec:
+        storage:
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 80Gi
+          storageClassName: standard
+        source:
+          blank: {}
+    # Windows telepítő ISO
+    - metadata:
+        name: win11-iso
+      spec:
+        storage:
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 6Gi
+          storageClassName: standard
+        source:
+          http:
+            url: http://192.168.49.1:8099/win11-ltsc.iso
+    # VirtIO driver ISO (viostor / netkvm / guest tools)
+    - metadata:
+        name: virtio-iso
+      spec:
+        storage:
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 2Gi
+          storageClassName: standard
+        source:
+          http:
+            url: http://192.168.49.1:8099/virtio-win.iso
+  template:
+    metadata:
+      labels:
+        kubevirt.io/domain: win11
+        app: win11
+    spec:
+      terminationGracePeriodSeconds: 180
+      domain:
+        cpu:
+          sockets: 1
+          cores: 3
+          threads: 1
+          model: host-passthrough
+        memory:
+          guest: 6Gi
+        firmware:
+          bootloader:
+            efi:
+              secureBoot: false
+        features:
+          acpi: {}
+          apic: {}
+          hyperv:
+            relaxed: {}
+            vapic: {}
+            vpindex: {}
+            spinlocks:
+              spinlocks: 8191
+            synic: {}
+            synictimer:
+              direct: {}
+            tlbflush: {}
+            frequencies: {}
+            reenlightenment: {}
+            ipi: {}
+            runtime: {}
+            reset: {}
+        clock:
+          utc: {}
+          timer:
+            hpet:
+              present: false
+            pit:
+              tickPolicy: delay
+            rtc:
+              tickPolicy: catchup
+            hyperv: {}
+        devices:
+          # USB tablet: abszolút egérpozíció, így a VNC-ben nem csúszik el a kurzor
+          inputs:
+            - type: tablet
+              bus: usb
+              name: tablet
+          disks:
+            - name: rootdisk
+              bootOrder: 1
+              disk:
+                bus: virtio
+            - name: win11-iso
+              bootOrder: 2
+              cdrom:
+                bus: sata
+            - name: virtio-iso
+              cdrom:
+                bus: sata
+          interfaces:
+            # e1000e: a Windows beépített driverrel látja, így telepítés közben is van hálózat.
+            # A virtio-net (gyorsabb) a guest tools telepítése után kapcsolható be.
+            - name: default
+              masquerade: {}
+              model: e1000e
+      networks:
+        - name: default
+          pod: {}
+      volumes:
+        - name: rootdisk
+          dataVolume:
+            name: win11-rootdisk
+        - name: win11-iso
+          dataVolume:
+            name: win11-iso
+        - name: virtio-iso
+          dataVolume:
+            name: virtio-iso

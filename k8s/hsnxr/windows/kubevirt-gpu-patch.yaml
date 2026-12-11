@@ -1,0 +1,15 @@
+# kubectl --context kubevirt -n kubevirt patch kubevirt kubevirt --type merge --patch-file kubevirt-gpu-patch.yaml
+# Lets KubeVirt advertise the vfio-pci bound GTX 1660 SUPER (01:00.0) and its HDMI audio (01:00.1).
+# The whole IOMMU group 1 (01:00.0-01:00.3) must be on vfio-pci before the minikube node starts:
+# cxr.sh windows does this through gpu-mode.sh vfio.
+spec:
+  configuration:
+    developerConfiguration:
+      featureGates:
+        - HostDevices   # GPU passthrough itself is GA in KubeVirt v1.10; this gate is still required
+    permittedHostDevices:
+      pciHostDevices:
+        - pciVendorSelector: "10DE:21C4"
+          resourceName: nvidia.com/TU116_GTX_1660_SUPER
+        - pciVendorSelector: "10DE:1AEB"
+          resourceName: nvidia.com/TU116_HDA

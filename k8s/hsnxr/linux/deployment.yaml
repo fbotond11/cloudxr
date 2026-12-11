@@ -1,0 +1,125 @@
+# The image's own entrypoint (measure.sh -> native/linux/run_measurements.py) starts LÖVR/CloudXR,
+# the measured web client, the WSS proxy and the collector, exactly as in native/linux/compose.yaml.
+# Later flags override the entrypoint defaults (--output, --server-profile).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cloudxr
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: cloudxr
+  template:
+    metadata:
+      labels:
+        app: cloudxr
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 40
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      containers:
+        - name: runtime
+          image: cloudxr-lovr-hsnxr:6.2.3
+          imagePullPolicy: Never
+          env:
+            # cxr.sh linux --model / --profile / --device-profile sets these (file names only).
+            - name: CLOUDXR_MODEL
+              value: concrete_cat_statue.glb
+            - name: CLOUDXR_PROFILE
+              value: lab-wifi.json
+            - name: CLOUDXR_DEVICE_PROFILE
+              value: client-headset.json
+            - name: VK_ICD_FILENAMES
+              value: /etc/vulkan/icd.d/nvidia_icd.json
+          args:
+            - --bind
+            - 0.0.0.0
+            - --model
+            - $(CLOUDXR_MODEL)
+            - --cert
+            - /etc/cloudxr/tls/tls.crt
+            - --key
+            - /etc/cloudxr/tls/tls.key
+            - --server-profile
+            - /etc/cloudxr/server/server-minikube.json
+            - --output
+            - /data/measurements
+            - --profile
+            - /app/docker/measurements/profiles/$(CLOUDXR_PROFILE)
+            - --device-profile
+            - /app/docker/measurements/profiles/$(CLOUDXR_DEVICE_PROFILE)
+          ports:
+            - name: https-wss
+              containerPort: 18082
+              protocol: TCP
+            - name: webrtc
+              containerPort: 47998
+              protocol: UDP
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              nvidia.com/gpu: 1
+          readinessProbe:
+            tcpSocket:
+              port: 18082
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          volumeMounts:
+            - name: measurements
+              mountPath: /data/measurements
+            - name: runtime-logs
+              mountPath: /app/build/measurements-linux
+            - name: tls
+              mountPath: /etc/cloudxr/tls
+              readOnly: true
+            - name: server-profile
+              mountPath: /etc/cloudxr/server
+              readOnly: true
+            # The repository's profile directory (ConfigMap made by cxr.sh), as in the Docker variant,
+            # so edited or new profiles need no image rebuild.
+            - name: profiles
+              mountPath: /app/docker/measurements/profiles
+              readOnly: true
+            - name: vulkan-icd
+              mountPath: /etc/vulkan/icd.d/nvidia_icd.json
+              subPath: nvidia_icd.json
+              readOnly: true
+            - name: shm
+              mountPath: /dev/shm
+      volumes:
+        # /cxr-data is the host directory measurements/linux-minikube, bind-mounted into the
+        # minikube node at profile creation (cxr.sh: --mount-string).
+        - name: measurements
+          hostPath:
+            path: /cxr-data/measurements
+            type: Directory
+        - name: runtime-logs
+          hostPath:
+            path: /cxr-data/runtime
+            type: Directory
+        - name: tls
+          secret:
+            secretName: cloudxr-tls
+            defaultMode: 0440
+        - name: server-profile
+          configMap:
+            name: cloudxr-server-profile
+        - name: vulkan-icd
+          configMap:
+            name: nvidia-headless-icd
+        - name: profiles
+          configMap:
+            name: cloudxr-profiles
+        - name: shm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 1Gi

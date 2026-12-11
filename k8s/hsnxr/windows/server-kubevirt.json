@@ -1,0 +1,10 @@
+{
+  "id": "windows-kubevirt",
+  "label": "Windows 11 VM CloudXR + LÖVR, KubeVirt a kubevirt minikube-profilban (hsnxr)",
+  "deployment": "kubevirt",
+  "cluster": "minikube profil kubevirt, docker driver, containerd, KubeVirt v1.10.0, CDI v1.66.1",
+  "virtualMachine": "winvm/win11, 3 vCPU host-passthrough, 6 GiB, GTX 1660 SUPER VFIO PCI passthrough",
+  "clientPorts": {"wss": 38082, "media": 49998},
+  "networkPath": "kliens -> hsnxr (bármely címe) -> host iptables DNAT -> minikube node -> kube-proxy NodePort -> virt-launcher pod -> masquerade NAT -> vendég",
+  "notes": "A CPU-idő és a memória a vendég Windows LÖVR-folyamatából származik; a gazdagépi VM-overhead (QEMU, virt-launcher) nincs benne. A GPU-, NVENC- és VRAM-számlálók a vendégben látott, átadott GPU-ra vonatkoznak."
+}

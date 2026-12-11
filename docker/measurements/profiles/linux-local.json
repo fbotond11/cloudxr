@@ -1,0 +1,9 @@
+{
+  "label": "Linux natív CloudXR – közvetlen laborútvonal",
+  "access": "unknown",
+  "vpn": "none",
+  "serverLocation": "local-lab",
+  "clientLabel": "",
+  "pathDescription": "A kliens és a szerver közötti tényleges LAN- vagy 5G-útvonalat mérés előtt rögzítsd.",
+  "radio": {}
+}

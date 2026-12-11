@@ -1,0 +1,13 @@
+# Reuse the tested Linux SDK/plugin binaries and include the complete local scene.
+FROM cloudxr-lovr:linux
+USER root
+COPY plugins/nvidia/examples/cloudxr/ /app/examples/cloudxr/
+COPY docker/data/direct-kubernetes-media.lua /tmp/direct-kubernetes-media.lua
+
+# Preserve the known-working direct media configuration in the image itself.
+RUN test "$(grep -c 'if not nv_cxr.startRuntime() then' /app/examples/cloudxr/cloudxr_manager.lua)" -eq 1 \
+    && test "$(grep -c -- '-- Start the CloudXR service' /app/examples/cloudxr/cloudxr_manager.lua)" -eq 1 \
+    && sed -i '/-- Start the CloudXR service/r /tmp/direct-kubernetes-media.lua' /app/examples/cloudxr/cloudxr_manager.lua \
+    && rm /tmp/direct-kubernetes-media.lua
+
+USER cloudxr

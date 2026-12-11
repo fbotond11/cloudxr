@@ -1,0 +1,31 @@
+# NodePorts of the Windows VM (masquerade networking forwards every port to the guest).
+# The kubevirt node has no published ports, so windows-ports.sh adds host DNAT rules:
+#   <host-ip>:38082/tcp -> node:30382 -> guest 18082 (HTTPS/WSS, measured web client)
+#   <host-ip>:49998/udp -> node:30398 -> guest 47998 (CloudXR WebRTC media)
+#   <host-ip>:33389/tcp -> node:30389 -> guest 3389  (RDP, administration only)
+apiVersion: v1
+kind: Service
+metadata:
+  name: win11-cloudxr
+  namespace: winvm
+spec:
+  type: NodePort
+  externalTrafficPolicy: Local
+  selector:
+    kubevirt.io/domain: win11
+  ports:
+    - name: https-wss
+      protocol: TCP
+      port: 18082
+      targetPort: 18082
+      nodePort: 30382
+    - name: webrtc
+      protocol: UDP
+      port: 47998
+      targetPort: 47998
+      nodePort: 30398
+    - name: rdp
+      protocol: TCP
+      port: 3389
+      targetPort: 3389
+      nodePort: 30389

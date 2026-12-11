@@ -1,0 +1,59 @@
+<style>
+#cxr-server-mode {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: .55em;
+  padding: .32em .62em;
+  border-radius: .35em;
+  background: #edf0f4;
+  color: #394757;
+  font: 650 .89rem/1.35 system-ui, sans-serif;
+}
+#cxr-server-mode[data-mode="linux-docker"] { background: #dceefc; color: #173b5c; }
+#cxr-server-mode[data-mode="linux-native"] { background: #e2f2df; color: #26482a; }
+body.xr-mode #cxr-measurements summary[data-server-mode]::before { content: attr(data-server-mode) " · "; }
+@media (max-width: 640px) { [id="2d-ui"] > header { padding-top: 49px; } }
+</style>
+<script>
+(() => {
+  const badge = document.getElementById('cxr-server-mode');
+  if (!badge) return;
+  const modes = new Map([['linux-docker', 'Docker'], ['linux-native', 'Natív Linux']]);
+  let checking = false;
+
+  function update(mode, label, hostname = '') {
+    badge.dataset.mode = mode;
+    badge.dataset.label = label;
+    badge.textContent = hostname ? `${label} · ${hostname}` : label;
+    document.title = `CloudXR · ${label}`;
+    const panel = document.querySelector('#cxr-measurements summary');
+    if (panel) panel.dataset.serverMode = label;
+  }
+
+  async function refresh() {
+    if (checking || document.hidden || window.cloudxrMeasurements?.active) return;
+    checking = true;
+    try {
+      const response = await fetch('/measurements/api/config', {
+        cache: 'no-store', signal: AbortSignal.timeout(2500),
+      });
+      if (!response.ok) throw new Error('Collector unavailable');
+      const { serverProfile } = await response.json();
+      const label = modes.get(serverProfile?.id);
+      update(label ? serverProfile.id : '', label || 'Ismeretlen szervermód', serverProfile?.hostname);
+    } catch (_) {
+      update('', 'A szerver nem elérhető');
+    } finally {
+      checking = false;
+    }
+  }
+
+  window.addEventListener('load', () => {
+    const panel = document.querySelector('#cxr-measurements summary');
+    if (panel) panel.dataset.serverMode = badge.dataset.label;
+  }, { once: true });
+  window.addEventListener('focus', refresh);
+  document.addEventListener('visibilitychange', refresh);
+  window.setInterval(refresh, 5000);
+})();
+</script>

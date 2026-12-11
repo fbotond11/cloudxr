@@ -16,3 +16,11 @@ plugins/nvidia/include/*
 CloudXR-*-Linux-*-sdk.tar.gz
 CloudXR-*-Win64-*sdk.zip
 tmp/
+
+# Session databases, browser measurements and exported reports.
+/measurements/
+**/__pycache__/
+
+# Large scene models and textures (download from Poly Haven, see models/SOURCE.md)
+plugins/nvidia/examples/cloudxr/models/*.obj
+plugins/nvidia/examples/cloudxr/models/textures/
